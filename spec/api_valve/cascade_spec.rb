@@ -51,18 +51,14 @@ RSpec.describe ApiValve::Cascade do
     expect(WebMock).not_to have_requested(:post, %r{http://drinks.host})
     expect(WebMock).not_to have_requested(:post, %r{http://foods.host})
     expect(last_response).to be_not_found
-    expect(last_response.body).to be_json_eql(
-      <<-JSON
-      {
-        "errors":[
-          {
-            "status":"404",
-            "code":"not_found",
-            "title":"Not Found"
-          }
-        ]
-      }
-      JSON
+    expect(JSON.parse(last_response.body, symbolize_names: true)).to eq(
+      errors: [
+        {
+          status: '404',
+          code:   'not_found',
+          title:  'Not Found'
+        }
+      ]
     )
   end
 end
