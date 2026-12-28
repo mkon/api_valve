@@ -1,11 +1,9 @@
 module ApiValve
   module Benchmarking
     def benchmark
-      result = nil
-      time = Benchmark.realtime do
-        result = yield
-      end
-      [result, time]
+      started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      result = yield
+      [result, Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at]
     end
   end
 end

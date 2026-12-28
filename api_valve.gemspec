@@ -14,7 +14,6 @@ Gem::Specification.new do |s|
   s.files = Dir['lib/**/*', 'README.md']
 
   s.add_dependency 'activesupport', '>= 7.2', '< 8.2'
-  s.add_dependency 'benchmark', '>= 0.1'
   s.add_dependency 'faraday', '>= 0.14', '<= 2.17.0'
   s.add_dependency 'json', '>= 2.0'
   s.add_dependency 'rack', '>= 2', '< 4'
