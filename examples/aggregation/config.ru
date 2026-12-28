@@ -10,9 +10,10 @@ app = Rack::Builder.new do
       threads = (1..5).map do |i|
         Thread.new { forwarder.call request, 'path' => "posts/#{i}" }
       end
-      body = threads.map(&:value).map do |rack_response|
+      posts = threads.map(&:value).map do |rack_response|
         JSON.parse(rack_response.body.first)
-      end.to_json
+      end
+      body = JSON.generate(posts)
       Rack::Response.new(body, 200, {'Content-Type' => 'application/json'})
     end
   end

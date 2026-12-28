@@ -18,7 +18,7 @@ RSpec.describe 'Permissions example', type: :request do
       get '/api'
       expect(last_response.status).to eq(403)
       expect(last_response.body).to be_json_eql(
-        {
+        JSON.generate(
           errors: [
             {
               code:   'forbidden',
@@ -27,7 +27,7 @@ RSpec.describe 'Permissions example', type: :request do
               title:  'Forbidden'
             }
           ]
-        }.to_json
+        )
       )
     end
   end

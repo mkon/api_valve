@@ -25,49 +25,49 @@ module ApiValve
 
       match_data = nil
       route = @routes && @routes[request.request_method.downcase].find do |r|
-        (match_data = r.match(request.path_info))
+        match_data = r.match(request.path_info)
       end
       raise Error::NotRouted, 'Endpoint not found' unless route
 
       [route, match_data]
     end
 
-    def delete(path = nil, options = {}, &block)
-      push :delete, path, options, &block
+    def delete(path = nil, options = {}, &)
+      push(:delete, path, options, &)
     end
 
-    def get(path = nil, options = {}, &block)
-      push :get, path, options, &block
+    def get(path = nil, options = {}, &)
+      push(:get, path, options, &)
     end
 
-    def head(path = nil, options = {}, &block)
-      push :head, path, options, &block
+    def head(path = nil, options = {}, &)
+      push(:head, path, options, &)
     end
 
-    def patch(path = nil, options = {}, &block)
-      push :patch, path, options, &block
+    def patch(path = nil, options = {}, &)
+      push(:patch, path, options, &)
     end
 
-    def post(path = nil, options = {}, &block)
-      push :post, path, options, &block
+    def post(path = nil, options = {}, &)
+      push(:post, path, options, &)
     end
 
-    def put(path = nil, options = {}, &block)
-      push :put, path, options, &block
+    def put(path = nil, options = {}, &)
+      push(:put, path, options, &)
     end
 
-    def any(path = nil, options = {}, &block)
-      append METHODS, path, options, &block
+    def any(path = nil, options = {}, &)
+      append(METHODS, path, options, &)
     end
 
-    def push(methods, regexp, options = {}, &block)
-      add_route :push, methods, regexp, options, &block
+    def push(methods, regexp, options = {}, &)
+      add_route(:push, methods, regexp, options, &)
     end
 
     alias append push
 
-    def unshift(methods, regexp = nil, options = {}, &block)
-      add_route :unshift, methods, regexp, options, &block
+    def unshift(methods, regexp = nil, options = {}, &)
+      add_route(:unshift, methods, regexp, options, &)
     end
 
     def reset_routes
