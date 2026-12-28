@@ -21,7 +21,7 @@ module ApiValve
 
       # For security reasons do not allow URLs that could break out of the proxy namespace on the
       # server. Preferably an nxing/apache rewrite will kill these URLs before they hit us
-      raise 'URL not supported' if request.path_info.include?('/../')
+      raise Error::BadRequest, 'URL not supported' if request.path_info.match?(%r{/\.\.(/|\z)})
 
       match_data = nil
       route = @routes && @routes[request.request_method.downcase].find do |r|

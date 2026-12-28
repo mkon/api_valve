@@ -32,6 +32,33 @@ RSpec.describe ApiValve::Proxy do
       expect(WebMock).to have_requested(:get, 'http://outside/api/something')
     end
 
+    it 'does not let the request path replace the endpoint' do
+      stub_request(:get, %r{^http://evil\.test/})
+      get '/http://evil.test/x'
+      expect(WebMock).to have_requested(:get, 'http://example/api/http://evil.test/x')
+      expect(WebMock).not_to have_requested(:get, %r{^http://evil\.test/})
+    end
+
+    it 'does not let a captured path replace the endpoint' do
+      stub_request(:get, %r{^http://evil\.test/})
+      get '/hello/http://evil.test/x'
+      expect(WebMock).to have_requested(:get, 'http://example/api/http://evil.test/x')
+      expect(WebMock).not_to have_requested(:get, %r{^http://evil\.test/})
+    end
+
+    it 'does not let extra slashes escape the endpoint path' do
+      get '/any//admin'
+      expect(WebMock).to have_requested(:get, 'http://example/api/via_any//admin')
+      get '/hello//admin'
+      expect(WebMock).to have_requested(:get, 'http://example/api/admin')
+    end
+
+    it 'rejects captured paths that climb up' do
+      get '/hello/..'
+      expect(last_response).to be_bad_request
+      expect(WebMock).not_to have_requested(:get, %r{^http://example/})
+    end
+
     it 'does forbidden' do
       post '/'
       expect(last_response).to be_forbidden

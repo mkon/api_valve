@@ -27,6 +27,78 @@ RSpec.describe ApiValve::Forwarder::Request do
     it { is_expected.to eq :get }
   end
 
+  describe '#path' do
+    subject(:path) { request.path }
+
+    let(:options) { {} }
+    let(:path_info) { '/users/1' }
+    let(:capture_route) { %r{^/hello/(?<final_path>.*)} }
+
+    before { env['PATH_INFO'] = path_info }
+
+    it { is_expected.to eq './users/1' }
+
+    {
+      '/http://evil.test/x' => './http://evil.test/x',
+      '/HTTP://evil.test/x' => './HTTP://evil.test/x',
+      '///evil.test/x'      => './evil.test/x',
+      '//admin'             => './admin',
+      '/@evil.test/x'       => './@evil.test/x',
+      '/users:search'       => './users:search',
+      '/'                   => './'
+    }.each do |given, expected|
+      context "when path_info is #{given}" do
+        let(:path_info) { given }
+
+        it { is_expected.to eq expected }
+      end
+    end
+
+    %w(/users/.. /users/../admin /..).each do |given|
+      context "when path_info is #{given}" do
+        let(:path_info) { given }
+
+        it 'is rejected' do
+          expect { path }.to raise_error(ApiValve::Error::BadRequest)
+        end
+      end
+    end
+
+    context 'with a path override using captures' do
+      let(:path_info) { '/hello/http://evil.test/x' }
+      let(:options) { {path: '%{final_path}', match_data: capture_route.match(path_info)} }
+
+      it { is_expected.to eq './http://evil.test/x' }
+    end
+
+    context 'with a path override when the capture climbs up' do
+      let(:path_info) { '/hello/..' }
+      let(:options) { {path: '%{final_path}', match_data: capture_route.match(path_info)} }
+
+      it 'is rejected' do
+        expect { path }.to raise_error(ApiValve::Error::BadRequest)
+      end
+    end
+
+    context 'with a route specific endpoint without trailing slash' do
+      let(:path_info) { '/hello/@evil.test/x' }
+      let(:options) do
+        {endpoint: 'http://backend', path: '%{final_path}', match_data: capture_route.match(path_info)}
+      end
+
+      it { is_expected.to eq 'http://backend/@evil.test/x' }
+    end
+
+    context 'with a route specific endpoint with trailing slash' do
+      let(:path_info) { '/hello/you' }
+      let(:options) do
+        {endpoint: 'http://outside/api/', path: '%{final_path}', match_data: capture_route.match(path_info)}
+      end
+
+      it { is_expected.to eq 'http://outside/api/you' }
+    end
+  end
+
   describe '#headers' do
     subject(:headers) { request.headers }
 
