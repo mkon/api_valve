@@ -45,8 +45,8 @@ module ApiValve
     # Returns a hash of headers to forward to the target endpoint
     # Override to control the HTTP headers that will be passed through
     def headers
-      whitelisted_headers.each_with_object({}) do |key, h|
-        h[key] = header(key)
+      whitelisted_headers.to_h do |key|
+        [key, header(key)]
       end.merge(forwarded_headers).compact
     end
 

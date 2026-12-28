@@ -24,7 +24,7 @@ end
 
 require_relative 'support/helper'
 
-ApiValve.logger = ActiveSupport::TaggedLogging.new(Logger.new('/dev/null'))
+ApiValve.logger = ActiveSupport::TaggedLogging.new(Logger.new(File::NULL))
 
 RSpec.configure do |config|
   config.include RSpecMixin

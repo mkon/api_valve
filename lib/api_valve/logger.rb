@@ -10,7 +10,7 @@ module ApiValve
     end
 
     def initialize(target = $stdout)
-      super(target)
+      super
       self.formatter = Formatter.new
     end
 
