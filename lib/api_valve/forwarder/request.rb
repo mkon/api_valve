@@ -30,16 +30,14 @@ module ApiValve
       @method ||= original_request.request_method.downcase.to_sym
     end
 
-    # URL path to use when forwarding
+    # URL path to use when forwarding.
+    # Ensures target host can not be injected with special strings
     def path
-      path = options['endpoint'] || ''
-      if (override = override_path(options))
-        path += override
-      else
-        path += original_request.path_info
-      end
-      # we remove leading slash so we can use endpoints with deeper folder levels
-      path.gsub(%r{^/}, '')
+      relative = (override_path(options) || original_request.path_info).sub(%r{\A/+}, '')
+      raise Error::BadRequest, 'URL not supported' if relative.split('/').include?('..')
+      return "./#{relative}" unless (endpoint = options['endpoint'])
+
+      File.join(endpoint, relative)
     end
 
     # Returns a hash of headers to forward to the target endpoint
